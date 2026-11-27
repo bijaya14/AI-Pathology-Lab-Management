@@ -1,0 +1,318 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sample Details | Pathology Laboratory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #263445;
+            margin: 0;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2454a4;
+            font-size: 38px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            color: #263f65;
+            margin-top: 30px;
+            margin-bottom: 20px;
+        }
+
+        .details-table,
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .details-table th,
+        .details-table td,
+        .history-table th,
+        .history-table td {
+            border: 1px solid #ccd6e2;
+            padding: 14px;
+            text-align: left;
+        }
+
+        .details-table th {
+            background: #2864df;
+            color: white;
+            width: 45%;
+        }
+
+        .details-table td {
+            background: #f5f8fc;
+        }
+
+        .history-table th {
+            background: #2864df;
+            color: white;
+        }
+
+        .history-table tr:nth-child(even) {
+            background: #edf4fc;
+        }
+
+        .history-table tr:hover {
+            background: #e0ecff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #e0f2fe;
+            color: #075985;
+            font-weight: bold;
+        }
+
+        .no-history {
+            padding: 18px;
+            background: #fff7df;
+            border-radius: 8px;
+            color: #805b00;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .navigation a {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #2864df;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .navigation a:hover {
+            background: #194ba9;
+        }
+
+        .navigation a.secondary {
+            background: #475569;
+        }
+
+        .navigation a.secondary:hover {
+            background: #334155;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+        }
+
+        @media(max-width: 700px) {
+            .container {
+                padding: 18px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .history-table {
+                font-size: 13px;
+            }
+
+            .history-table th,
+            .history-table td {
+                padding: 9px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Pathology Laboratory</h1>
+
+    {% if sample %}
+
+        <!-- SAMPLE DETAILS -->
+        <h2>Sample Details</h2>
+
+        <table class="details-table">
+
+            <tr>
+                <th>Patient Code</th>
+                <td>{{ sample.patient_code }}</td>
+            </tr>
+
+            <tr>
+                <th>Patient Name</th>
+                <td>{{ sample.full_name }}</td>
+            </tr>
+
+            <tr>
+                <th>Phone Number</th>
+                <td>{{ sample.phone }}</td>
+            </tr>
+
+            <tr>
+                <th>Sample Code</th>
+                <td>{{ sample.sample_code }}</td>
+            </tr>
+
+            <tr>
+                <th>Sample Type</th>
+                <td>{{ sample.sample_type }}</td>
+            </tr>
+
+            <tr>
+                <th>Current Department</th>
+                <td>{{ sample.current_department }}</td>
+            </tr>
+
+            <tr>
+                <th>Current Status</th>
+                <td>
+                    <span class="status">
+                        {{ sample.status }}
+                    </span>
+                </td>
+            </tr>
+
+        </table>
+
+
+        <!-- SAMPLE MOVEMENT HISTORY -->
+        <h2>Sample Movement History</h2>
+
+        {% if history %}
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Sl. No.</th>
+                        <th>Department</th>
+                        <th>Status</th>
+                        <th>Remarks</th>
+                        <th>Event Time</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in history %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                {{ item.department }}
+                            </td>
+
+                            <td>
+                                <span class="status">
+                                    {{ item.status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ item.remarks or 'No remarks' }}
+                            </td>
+
+                            <td>
+                                {{ item.event_time }}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        {% else %}
+
+            <div class="no-history">
+                No sample movement history is available yet.
+            </div>
+
+        {% endif %}
+
+
+        <!-- NAVIGATION BUTTONS -->
+        <div class="navigation">
+
+            <a href="{{ url_for('samples.sample_tracking') }}">
+                Back to Sample Tracking
+            </a>
+
+            <a href="{{ url_for('samples.register_sample') }}"
+               class="secondary">
+                Register New Sample
+            </a>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="secondary">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="error">
+            Sample not found.
+        </div>
+
+        <div class="navigation">
+            <a href="{{ url_for('samples.sample_tracking') }}">
+                Back to Sample Tracking
+            </a>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

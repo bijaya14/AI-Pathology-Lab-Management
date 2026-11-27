@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pathology Laboratory Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #263445;
+        }
+
+        .header {
+            background: #214b9b;
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 6px;
+        }
+
+        .header p {
+            font-size: 16px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: #b02a37;
+        }
+
+        .layout {
+            display: flex;
+            min-height: calc(100vh - 100px);
+        }
+
+        .sidebar {
+            width: 265px;
+            flex-shrink: 0;
+            background: #192f50;
+            padding: 25px 15px;
+        }
+
+        .sidebar h3 {
+            color: white;
+            margin: 8px 10px 22px;
+            font-size: 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 14px 15px;
+            margin-bottom: 7px;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: #2863e9;
+        }
+
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            padding: 30px;
+        }
+
+        .welcome h2 {
+            color: #214b9b;
+            font-size: 27px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #52657c;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .messages {
+            margin-bottom: 20px;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .message.success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr));
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid #d7e0eb;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+        }
+
+        .stat-card h4 {
+            color: #64748b;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .stat-card p {
+            color: #214b9b;
+            font-size: 30px;
+            font-weight: bold;
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: #263445;
+        }
+
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .module-card {
+            background: white;
+            border: 1px solid #d7e0eb;
+            border-radius: 12px;
+            padding: 24px;
+            text-decoration: none;
+            color: #263445;
+            transition: 0.2s;
+        }
+
+        .module-card:hover {
+            border-color: #2863e9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.07);
+        }
+
+        .module-icon {
+            font-size: 30px;
+            margin-bottom: 15px;
+        }
+
+        .module-card h3 {
+            color: #214b9b;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .module-card p {
+            color: #64748b;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .module-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .main-content {
+                padding: 20px;
+            }
+
+            .stats,
+            .module-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .user-area {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+
+        <div>
+            <h1>Pathology Laboratory</h1>
+            <p>Laboratory Management System</p>
+        </div>
+
+        <div class="user-area">
+
+            <span class="user-name">
+                Welcome, {{ session.get('full_name', session.get('username', 'User')) }}
+            </span>
+
+            <form method="POST"
+                  action="{{ url_for('auth.logout') }}">
+
+                <button type="submit"
+                        class="logout-btn"
+                        onclick="return confirm('Are you sure you want to logout?');">
+                    Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <div class="layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h3>MAIN MENU</h3>
+
+            <a href="{{ url_for('home.dashboard') }}" class="active">
+                🏠 Dashboard
+            </a>
+
+            <a href="{{ url_for('patients.register_patient') }}">
+                👤 Patient Registration
+            </a>
+
+            <a href="{{ url_for('patients.view_patients') }}">
+                📋 Patient List
+            </a>
+
+            <a href="{{ url_for('samples.register_sample') }}">
+                🧪 Sample Registration
+            </a>
+
+            <a href="{{ url_for('samples.sample_tracking') }}">
+                📍 Sample Tracking
+            </a>
+
+            <a href="{{ url_for('qr.scan_page') }}">
+                📷 QR Code Scanner
+            </a>
+
+            <a href="{{ url_for('reports.report_entry') }}">
+                📄 Report Validation
+            </a>
+
+            <a href="{{ url_for('home.home_booking') }}">
+                🏠 Home Collection Booking
+            </a>
+
+            <a href="{{ url_for('home.home_bookings') }}">
+                🗓️ Booking Management
+            </a>
+
+            <a href="{{ url_for('home.sample_delay_alerts') }}">
+                ⚠️ Sample Delay Alerts
+            </a>
+
+            <a href="{{ url_for('notifications.notification_list') }}">
+                🔔 Notifications
+            </a>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <div class="messages">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="message {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endwith %}
+            </div>
+
+
+            <section class="welcome">
+
+                <h2>Dashboard Overview</h2>
+
+                <p>
+                    Welcome to the Pathology Laboratory Management System.
+                    Manage patients, samples, reports and home collections
+                    from one place.
+                </p>
+
+            </section>
+
+
+            <!-- DASHBOARD STATISTICS -->
+            <section class="stats">
+
+                <div class="stat-card">
+                    <h4>Total Patients</h4>
+                    <p>{{ total_patients|default(0) }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Total Samples</h4>
+                    <p>{{ total_samples|default(0) }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Total Reports</h4>
+                    <p>{{ total_reports|default(0) }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h4>Total Bookings</h4>
+                    <p>{{ total_bookings|default(0) }}</p>
+                </div>
+
+            </section>
+
+
+            <!-- APPLICATION MODULES -->
+            <h2 class="section-title">Application Modules</h2>
+
+            <section class="module-grid">
+
+                <a class="module-card"
+                   href="{{ url_for('patients.register_patient') }}">
+                    <div class="module-icon">👤</div>
+                    <h3>Patient Registration</h3>
+                    <p>
+                        Register new patients and generate unique patient codes.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('patients.view_patients') }}">
+                    <div class="module-icon">📋</div>
+                    <h3>Patient Management</h3>
+                    <p>
+                        View and manage registered patient information.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('samples.register_sample') }}">
+                    <div class="module-icon">🧪</div>
+                    <h3>Sample Registration</h3>
+                    <p>
+                        Register blood, urine, plasma and other laboratory samples.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('samples.sample_tracking') }}">
+                    <div class="module-icon">📍</div>
+                    <h3>Sample Tracking</h3>
+                    <p>
+                        Monitor sample location, department, status and movement history.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('qr.scan_page') }}">
+                    <div class="module-icon">📷</div>
+                    <h3>QR Code Scanner</h3>
+                    <p>
+                        Scan sample QR codes and retrieve sample details.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('reports.report_entry') }}">
+                    <div class="module-icon">📄</div>
+                    <h3>Report Validation</h3>
+                    <p>
+                        Validate test results against configured reference ranges.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('home.home_booking') }}">
+                    <div class="module-icon">🏠</div>
+                    <h3>Home Collection Booking</h3>
+                    <p>
+                        Schedule home sample collection appointments.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('home.home_bookings') }}">
+                    <div class="module-icon">🗓️</div>
+                    <h3>Booking Management</h3>
+                    <p>
+                        View bookings and update collection status.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('home.sample_delay_alerts') }}">
+                    <div class="module-icon">⚠️</div>
+                    <h3>Sample Delay Alerts</h3>
+                    <p>
+                        Identify samples waiting longer than the configured threshold.
+                    </p>
+                </a>
+
+                <a class="module-card"
+                   href="{{ url_for('notifications.notification_list') }}">
+                    <div class="module-icon">🔔</div>
+                    <h3>Notifications</h3>
+                    <p>
+                        View booking, report and sample-related notifications.
+                    </p>
+                </a>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

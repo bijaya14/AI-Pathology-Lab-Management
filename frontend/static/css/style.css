@@ -1,0 +1,195 @@
+
+/* ==================================
+   PATHOLOGY LAB - COMMON PAGE DESIGN
+================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+/* Main registration card */
+
+.container,
+.registration-container {
+    max-width: 850px;
+    width: 95%;
+    margin: 35px auto;
+    padding: 35px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* Main heading */
+
+.registration-container h1,
+.container h1 {
+    color: #214b9b;
+    text-align: center;
+    font-size: 36px;
+    margin-bottom: 30px;
+}
+
+/* Page heading */
+
+.registration-container h2,
+.container h2 {
+    color: #334155;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+/* Labels */
+
+.registration-container label,
+.container label {
+    display: block;
+    font-weight: bold;
+    margin: 18px 0 10px;
+    color: #1e293b;
+}
+
+/* Input fields */
+
+.registration-container input,
+.registration-container select,
+.registration-container textarea,
+.container input,
+.container select,
+.container textarea {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    margin-bottom: 18px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    font-size: 16px;
+    color: #1e293b;
+}
+
+/* Focus effect */
+
+.registration-container input:focus,
+.registration-container select:focus,
+.registration-container textarea:focus {
+    outline: none;
+    border: 1px solid #2563eb;
+    box-shadow: 0 0 5px rgba(37, 99, 235, 0.25);
+}
+
+/* Buttons */
+
+.registration-container button,
+.container button {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    background: #2864e8;
+    color: white;
+    border: 1px solid #2864e8;
+    border-radius: 7px;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.registration-container button:hover,
+.container button:hover {
+    background: #174fc5;
+}
+
+/* Links */
+
+.registration-container a,
+.container a {
+    color: #214b9b;
+    font-size: 16px;
+    margin-right: 10px;
+}
+
+.registration-container a:hover,
+.container a:hover {
+    color: #174fc5;
+}
+
+/* Messages */
+
+.success {
+    color: #008000;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.error {
+    color: #dc2626;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+/* Tables */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background: #2864e8;
+    color: white;
+    padding: 14px;
+    text-align: left;
+    border: 1px solid #cbd5e1;
+}
+
+td {
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+}
+
+tr:nth-child(even) {
+    background: #f1f7ff;
+}
+
+/* Horizontal line */
+
+hr {
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 25px 0;
+}
+
+/* Mobile design */
+
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    .container,
+    .registration-container {
+        width: 100%;
+        padding: 20px;
+        margin: 15px auto;
+    }
+
+    .registration-container h1,
+    .container h1 {
+        font-size: 27px;
+    }
+}

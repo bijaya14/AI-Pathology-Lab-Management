@@ -1,0 +1,455 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sample Tracking | Pathology Laboratory</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #263445;
+            margin: 0;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 25px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 22px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2454a4;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .top-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .top-actions a {
+            display: inline-block;
+            padding: 11px 17px;
+            background: #2864df;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .top-actions a:hover {
+            background: #194ba9;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .filters input,
+        .filters select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .filters input {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filters select {
+            min-width: 180px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #2864df;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 13px 12px;
+            border: 1px solid #d5deea;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #eff6ff;
+        }
+
+        tbody tr:hover {
+            background: #e0ecff;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .collected {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .received {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .testing {
+            background: #ede9fe;
+            color: #6d28d9;
+        }
+
+        .completed {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .reported {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .action-link {
+            display: inline-block;
+            margin: 3px;
+            padding: 8px 11px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .update-link {
+            background: #2864df;
+            color: white;
+        }
+
+        .details-link {
+            background: #475569;
+            color: white;
+        }
+
+        .action-link:hover {
+            opacity: 0.85;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        .record-count {
+            color: #475569;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 17px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            .top-actions {
+                align-items: stretch;
+                flex-direction: column;
+            }
+
+            .top-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2 style="text-align:center;">Sample Tracking Management</h2>
+
+    <p class="subtitle">
+        Monitor sample details, departments, status and movement.
+    </p>
+
+
+    <!-- TOP NAVIGATION -->
+    <div class="top-actions">
+
+        <a href="{{ url_for('samples.register_sample') }}">
+            + Register New Sample
+        </a>
+
+        <a href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <div class="filters">
+
+        <input
+            type="text"
+            id="sampleSearch"
+            placeholder="Search sample code, patient name or patient code..."
+            onkeyup="filterSamples()"
+        >
+
+        <select
+            id="statusFilter"
+            onchange="filterSamples()"
+        >
+            <option value="">All Sample Statuses</option>
+            <option value="Collected">Collected</option>
+            <option value="Received">Received</option>
+            <option value="In Testing">In Testing</option>
+            <option value="Testing Completed">Testing Completed</option>
+            <option value="Reported">Reported</option>
+        </select>
+
+    </div>
+
+
+    <p class="record-count">
+        Total Registered Samples: {{ samples|length }}
+    </p>
+
+
+    <!-- SAMPLE TRACKING TABLE -->
+    <div class="table-wrapper">
+
+        <table id="sampleTable">
+
+            <thead>
+                <tr>
+                    <th>Sl. No.</th>
+                    <th>Sample Code</th>
+                    <th>Patient Code</th>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                    <th>Sample Type</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for sample in samples %}
+
+                    <tr class="sample-row">
+
+                        <td>{{ loop.index }}</td>
+
+                        <td class="sample-code">
+                            {{ sample.sample_code }}
+                        </td>
+
+                        <td class="patient-code">
+                            {{ sample.patient_code }}
+                        </td>
+
+                        <td class="patient-name">
+                            {{ sample.full_name }}
+                        </td>
+
+                        <td>
+                            {{ sample.phone }}
+                        </td>
+
+                        <td>
+                            {{ sample.sample_type }}
+                        </td>
+
+                        <td>
+                            {{ sample.current_department }}
+                        </td>
+
+                        <td>
+
+                            <span class="status
+                                {% if sample.status == 'Collected' %}
+                                    collected
+                                {% elif sample.status == 'Received' %}
+                                    received
+                                {% elif sample.status == 'In Testing' %}
+                                    testing
+                                {% elif sample.status == 'Testing Completed' %}
+                                    completed
+                                {% elif sample.status == 'Reported' %}
+                                    reported
+                                {% endif %}
+                            ">
+                                {{ sample.status }}
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a class="action-link update-link"
+                               href="{{ url_for(
+                                   'samples.update_sample_status',
+                                   sample_code=sample.sample_code
+                               ) }}">
+                                Update Status
+                            </a>
+
+                            <a class="action-link details-link"
+                               href="{{ url_for(
+                                   'samples.sample_details',
+                                   sample_code=sample.sample_code
+                               ) }}">
+                                View Details
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="9" class="empty-message">
+                            No sample records found.
+                            Please register a sample first.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- SEARCH AND STATUS FILTER SCRIPT -->
+<script>
+
+function filterSamples() {
+
+    const searchInput = document
+        .getElementById("sampleSearch")
+        .value
+        .toLowerCase();
+
+    const statusFilter = document
+        .getElementById("statusFilter")
+        .value
+        .toLowerCase();
+
+    const rows = document.querySelectorAll(".sample-row");
+
+    rows.forEach(function(row) {
+
+        const sampleCode = row
+            .querySelector(".sample-code")
+            .textContent
+            .toLowerCase();
+
+        const patientCode = row
+            .querySelector(".patient-code")
+            .textContent
+            .toLowerCase();
+
+        const patientName = row
+            .querySelector(".patient-name")
+            .textContent
+            .toLowerCase();
+
+        const status = row
+            .querySelector(".status")
+            .textContent
+            .trim()
+            .toLowerCase();
+
+        const matchesSearch =
+            sampleCode.includes(searchInput) ||
+            patientCode.includes(searchInput) ||
+            patientName.includes(searchInput);
+
+        const matchesStatus =
+            statusFilter === "" ||
+            status === statusFilter;
+
+        if (matchesSearch && matchesStatus) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

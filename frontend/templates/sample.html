@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sample Registration</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .registration-container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+        }
+
+        .registration-container select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 20px;
+        }
+
+        .registration-container button {
+            width: 100%;
+            padding: 13px;
+            cursor: pointer;
+        }
+
+        .success {
+            padding: 12px;
+            background: #e0f5e9;
+            color: #14743c;
+            border-radius: 6px;
+        }
+
+        .error {
+            padding: 12px;
+            background: #ffe5e5;
+            color: #a32121;
+            border-radius: 6px;
+        }
+
+        .qr-section {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .qr-section img {
+            margin: 15px;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: white;
+        }
+
+        .page-links {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container registration-container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2>Sample Registration</h2>
+
+    <p>
+        Register a laboratory sample and generate its unique QR code.
+    </p>
+
+    {% if message %}
+        <p class="success">{{ message }}</p>
+
+        <p>
+            Sample Code:
+            <strong>{{ sample_code }}</strong>
+        </p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('samples.register_sample') }}">
+
+        <label><strong>Select Patient</strong></label>
+
+        <select name="patient_id" required>
+
+            <option value="">Choose Patient</option>
+
+            {% for patient in patients %}
+
+                <option value="{{ patient.id }}"
+                    {% if preselected_patient_id == patient.id %}
+                        selected
+                    {% endif %}>
+
+                    {{ patient.patient_code }} -
+                    {{ patient.full_name }}
+
+                </option>
+
+            {% endfor %}
+
+        </select>
+
+        <label><strong>Sample Type</strong></label>
+
+        <select name="sample_type" required>
+
+            <option value="">Choose Sample Type</option>
+
+            <option value="Blood">Blood</option>
+
+            <option value="Urine">Urine</option>
+
+            <option value="Serum">Serum</option>
+
+            <option value="Plasma">Plasma</option>
+
+        </select>
+
+        <button type="submit">
+            Register Sample
+        </button>
+
+    </form>
+
+    {% if qr_filename %}
+
+        <div class="qr-section">
+
+            <h3>Generated Sample QR Code</h3>
+
+            <img
+                src="{{ url_for(
+                    'static',
+                    filename='qr/' + qr_filename
+                ) }}"
+                alt="Sample QR Code"
+                width="200"
+            >
+
+            <p>
+                Scan this QR code to retrieve sample details.
+            </p>
+
+            <a href="{{ url_for(
+                'samples.sample_details',
+                sample_code=sample_code
+            ) }}">
+                View Sample Details
+            </a>
+
+        </div>
+
+    {% endif %}
+
+    <hr>
+
+    <div class="page-links">
+
+        <a href="{{ url_for('samples.sample_tracking') }}">
+            View All Samples
+        </a>
+
+        <a href="{{ url_for('home.dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

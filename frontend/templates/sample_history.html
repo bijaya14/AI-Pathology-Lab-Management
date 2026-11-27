@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sample Movement History</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container registration-container">
+
+    <h1>Pathology Laboratory</h1>
+    <h2>Sample Movement History</h2>
+
+    {% if sample %}
+
+        <p>
+            <strong>Sample Code:</strong>
+            {{ sample.sample_code }}
+        </p>
+
+        <table border="1" cellpadding="10">
+            <thead>
+                <tr>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Remarks</th>
+                    <th>Event Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in history %}
+                <tr>
+                    <td>{{ item.department }}</td>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.remarks }}</td>
+                    <td>{{ item.event_time }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4">No movement history available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    {% else %}
+        <p class="error">Sample not found.</p>
+    {% endif %}
+
+    <hr>
+
+    <p>
+        <a href="{{ url_for('samples.sample_tracking') }}">
+            Back to Sample Tracking
+        </a>
+    </p>
+
+    <p><a href="{{ url_for('home') }}">Back to Dashboard</a></p>
+
+</div>
+
+</body>
+</html>

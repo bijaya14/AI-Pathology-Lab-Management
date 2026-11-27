@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Registration - Pathology Laboratory</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f4f9;
+            color: #172b4d;
+        }
+
+        .container {
+            max-width: 1060px;
+            margin: 30px auto;
+            padding: 55px 45px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.07);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2454a6;
+            font-size: 42px;
+            margin-bottom: 35px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 35px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        input {
+            width: 100%;
+            padding: 17px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 18px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1d4ed8;
+            box-shadow: 0 0 5px rgba(29,78,216,0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 17px;
+            background: #2053ce;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1743ad;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        hr {
+            margin: 32px 0;
+            border: none;
+            border-top: 1px solid #cbd5e1;
+        }
+
+        .links a {
+            display: block;
+            color: #1743ad;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        @media(max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2>Patient Registration</h2>
+
+    <form method="POST" action="/patients" id="patientForm">
+
+        <div class="form-group">
+            <label for="patient_name">Patient Name</label>
+
+            <input
+                type="text"
+                id="patient_name"
+                name="patient_name"
+                placeholder="Enter patient name"
+                maxlength="100"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number</label>
+
+            <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="Enter phone number"
+                pattern="[0-9]{10}"
+                maxlength="10"
+                minlength="10"
+                required
+            >
+        </div>
+
+        <button type="submit">
+            Register Patient
+        </button>
+
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <hr>
+
+    <div class="links">
+        <a href="/patients/list">View Patients</a>
+        <a href="/samples/register">Register Sample</a>
+    </div>
+
+</div>
+
+<script>
+    document.getElementById("patientForm").addEventListener("submit", function(e) {
+
+        const patientName = document.getElementById("patient_name").value.trim();
+        const phone = document.getElementById("phone").value.trim();
+
+        if (patientName === "") {
+            e.preventDefault();
+            alert("Please enter patient name.");
+            return;
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+            e.preventDefault();
+            alert("Please enter a valid 10-digit phone number.");
+            return;
+        }
+    });
+</script>
+
+</body>
+</html>

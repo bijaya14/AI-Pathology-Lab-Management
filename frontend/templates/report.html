@@ -1,0 +1,663 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Laboratory Report Validator</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #263445;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            color: #2454a4;
+        }
+
+        h1, .subtitle {
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .form-section {
+            background: #f8fafc;
+            padding: 25px;
+            border: 1px solid #dbe3ed;
+            border-radius: 12px;
+            margin-bottom: 35px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #334155;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            width: 100%;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #93c5fd;
+            border-color: #2864df;
+        }
+
+        button {
+            padding: 11px 17px;
+            background: #2864df;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #194ba9;
+        }
+
+        .submit-button {
+            margin-top: 20px;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+        }
+
+        .message {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            color: #991b1b;
+            background: #fee2e2;
+        }
+
+        .success {
+            color: #166534;
+            background: #dcfce7;
+        }
+
+        .info {
+            background: #e0f2fe;
+            color: #075985;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1150px;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #2864df;
+            color: white;
+            padding: 13px;
+            text-align: left;
+        }
+
+        td {
+            padding: 12px;
+            border: 1px solid #dbe3ed;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #eff6ff;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .review {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .flag-text {
+            color: #b91c1c;
+            font-weight: bold;
+        }
+
+        .normal-text {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .navigation a {
+            background: #475569;
+            color: white;
+            text-decoration: none;
+            padding: 11px 16px;
+            border-radius: 7px;
+        }
+
+        .navigation a:hover {
+            background: #334155;
+        }
+
+        .search-box {
+            margin: 20px 0;
+            max-width: 400px;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 17px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2 style="text-align:center;">
+        AI Laboratory Report Validator
+    </h2>
+
+    <p class="subtitle">
+        Validate laboratory results before authorized approval.
+    </p>
+
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="message
+                {% if category == 'success' %}
+                    success
+                {% else %}
+                    error
+                {% endif %}
+            ">
+                {{ message }}
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    {% if error %}
+
+        <div class="message error">
+            {{ error }}
+        </div>
+
+    {% endif %}
+
+
+    <!-- VALIDATION INFORMATION -->
+
+    <div class="info">
+
+        <strong>Validation checks include:</strong>
+
+        Mandatory fields, configured reference ranges,
+        configured critical limits and historical result comparison.
+
+        Historical comparisons are informational and require
+        test-specific clinical interpretation.
+
+    </div>
+
+
+    <!-- REPORT ENTRY FORM -->
+
+    <div class="form-section">
+
+        <h2>Enter Laboratory Test Result</h2>
+
+        <form method="POST"
+              action="{{ url_for('reports.report_entry') }}">
+
+            <div class="form-grid">
+
+                <div class="field">
+
+                    <label>Select Sample *</label>
+
+                    <select name="sample_id" required>
+
+                        <option value="">Choose Sample</option>
+
+                        {% for sample in samples %}
+
+                            <option value="{{ sample.id }}">
+                                {{ sample.sample_code }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Test Name *</label>
+
+                    <input
+                        type="text"
+                        name="test_name"
+                        placeholder="Example: Hemoglobin"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Result Value *</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="result_value"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Unit</label>
+
+                    <input
+                        type="text"
+                        name="unit"
+                        placeholder="Example: g/dL"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Reference Minimum *</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="reference_min"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Reference Maximum *</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="reference_max"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Critical Minimum (Optional)</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="critical_min"
+                    >
+
+                </div>
+
+
+                <div class="field">
+
+                    <label>Critical Maximum (Optional)</label>
+
+                    <input
+                        type="number"
+                        step="any"
+                        name="critical_max"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <button class="submit-button" type="submit">
+                Validate and Save Report
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- REPORT LIST -->
+
+    <h2>Laboratory Reports</h2>
+
+    <input
+        type="text"
+        id="reportSearch"
+        class="search-box"
+        placeholder="Search sample code or test name..."
+        onkeyup="filterReports()"
+    >
+
+
+    <div class="table-wrapper">
+
+        <table id="reportTable">
+
+            <thead>
+
+                <tr>
+                    <th>Sample Code</th>
+                    <th>Test Name</th>
+                    <th>Result</th>
+                    <th>Reference Range</th>
+                    <th>Previous Result</th>
+                    <th>Validation</th>
+                    <th>Status</th>
+                    <th>Approval</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for report in reports %}
+
+                <tr class="report-row">
+
+                    <td class="sample-code">
+                        {{ report.sample_code }}
+                    </td>
+
+                    <td class="test-name">
+                        {{ report.test_name }}
+                    </td>
+
+                    <td>
+                        {{ report.result_value }}
+                        {{ report.unit or '' }}
+                    </td>
+
+                    <td>
+                        {{ report.reference_min }}
+                        -
+                        {{ report.reference_max }}
+                        {{ report.unit or '' }}
+                    </td>
+
+                    <td>
+
+                        {% if report.previous_result is not none %}
+
+                            {{ report.previous_result }}
+                            {{ report.previous_unit or '' }}
+
+                        {% else %}
+
+                            No previous result
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if report.validation_flags %}
+
+                            <span class="flag-text">
+                                {{ report.validation_flags }}
+                            </span>
+
+                        {% else %}
+
+                            <span class="normal-text">
+                                Within configured range
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if report.report_status == 'Approved' %}
+
+                            <span class="badge approved">
+                                Approved
+                            </span>
+
+                        {% elif report.report_status == 'Needs Review' %}
+
+                            <span class="badge review">
+                                Needs Review
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge pending">
+                                {{ report.report_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if report.report_status == 'Pending Approval'
+                              and not report.validation_flags %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'reports.approve_report',
+                                      report_id=report.id
+                                  ) }}"
+                                  onsubmit="return confirm('Confirm report approval?');">
+
+                                <button type="submit">
+                                    Approve
+                                </button>
+
+                            </form>
+
+                        {% elif report.report_status == 'Approved' %}
+
+                            <span class="normal-text">
+                                Completed
+                            </span>
+
+                        {% else %}
+
+                            <span class="flag-text">
+                                Review Required
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" style="text-align:center;">
+                        No laboratory reports found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- NAVIGATION -->
+
+    <div class="navigation">
+
+        <a href="{{ url_for('dashboard') }}">
+            Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('samples.sample_tracking') }}">
+            Sample Tracking
+        </a>
+
+        <a href="{{ url_for('notifications.notification_list') }}">
+            Notifications
+        </a>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function filterReports() {
+
+    const search = document
+        .getElementById("reportSearch")
+        .value
+        .toLowerCase();
+
+    const rows = document.querySelectorAll(".report-row");
+
+    rows.forEach(function(row) {
+
+        const sampleCode = row
+            .querySelector(".sample-code")
+            .textContent
+            .toLowerCase();
+
+        const testName = row
+            .querySelector(".test-name")
+            .textContent
+            .toLowerCase();
+
+        if (
+            sampleCode.includes(search) ||
+            testName.includes(search)
+        ) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>

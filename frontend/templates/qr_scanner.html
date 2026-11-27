@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pathology Laboratory - QR Scanner</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- QR Scanner Library -->
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+
+        body {
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .scanner-container {
+            max-width: 650px;
+            width: 90%;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #d5dce5;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            box-sizing: border-box;
+        }
+
+        .scanner-container h1 {
+            text-align: center;
+            color: #214b9b;
+        }
+
+        .scanner-container h2 {
+            text-align: center;
+            color: #334155;
+        }
+
+        .scanner-container p {
+            font-size: 16px;
+        }
+
+        #reader {
+            width: 100%;
+            max-width: 450px;
+            margin: 20px auto;
+        }
+
+        .scanner-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .scanner-buttons button {
+            flex: 1;
+            padding: 13px;
+            border: 1px solid #2864e8;
+            border-radius: 6px;
+            background: #2864e8;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .scanner-buttons button:hover {
+            background: #174fc5;
+        }
+
+        .scanner-buttons button:disabled {
+            background: #94a3b8;
+            border-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .message {
+            margin-top: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .result {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            background: #f1f7ff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        .result h2 {
+            color: #214b9b;
+        }
+
+        .result p {
+            margin: 12px 0;
+            overflow-wrap: anywhere;
+        }
+
+        .scanner-container a {
+            display: inline-block;
+            margin-top: 20px;
+            color: #214b9b;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="scanner-container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2>QR Code Sample Scanner</h2>
+
+    <p style="text-align:center;">
+        Scan the QR code attached to the laboratory sample.
+    </p>
+
+    <!-- Camera Preview -->
+    <div id="reader"></div>
+
+    <!-- Scanner Controls -->
+    <div class="scanner-buttons">
+
+        <button id="startBtn" onclick="startScanner()">
+            Start Camera
+        </button>
+
+        <button id="stopBtn" onclick="stopScanner()" disabled>
+            Stop Camera
+        </button>
+
+    </div>
+
+    <!-- Scanner Message -->
+    <p id="message" class="message">
+        Click Start Camera to begin scanning.
+    </p>
+
+    <!-- Sample Details -->
+    <div class="result" id="result">
+
+        <h2>Sample Details</h2>
+
+        <p>
+            <strong>Patient Code:</strong>
+            <span id="patient_code"></span>
+        </p>
+
+        <p>
+            <strong>Patient Name:</strong>
+            <span id="patient_name"></span>
+        </p>
+
+        <p>
+            <strong>Sample Code:</strong>
+            <span id="sample_code"></span>
+        </p>
+
+        <p>
+            <strong>Sample Type:</strong>
+            <span id="sample_type"></span>
+        </p>
+
+        <p>
+            <strong>Department:</strong>
+            <span id="department"></span>
+        </p>
+
+        <p>
+            <strong>Status:</strong>
+            <span id="status"></span>
+        </p>
+
+    </div>
+
+    <a href="/samples">Back to Sample Registration</a>
+
+</div>
+
+
+<script>
+
+let scanner = null;
+let processing = false;
+let cameraStarted = false;
+
+
+// Display messages
+function showMessage(message, type = "") {
+
+    const element = document.getElementById("message");
+
+    element.textContent = message;
+
+    element.className = "message " + type;
+}
+
+
+// Display sample details
+function showValue(id, value) {
+
+    document.getElementById(id).textContent = value || "-";
+
+}
+
+
+// Start Camera
+async function startScanner() {
+
+    if (!window.Html5Qrcode) {
+
+        showMessage(
+            "QR scanner library could not load. Check your internet connection.",
+            "error"
+        );
+
+        return;
+    }
+
+    try {
+
+        if (!scanner) {
+
+            scanner = new Html5Qrcode("reader");
+
+        }
+
+        const cameras = await Html5Qrcode.getCameras();
+
+        if (!cameras || cameras.length === 0) {
+
+            throw new Error("No camera found on this device.");
+
+        }
+
+        const cameraId = cameras[0].id;
+
+        await scanner.start(
+
+            cameraId,
+
+            {
+                fps: 10,
+
+                qrbox: {
+                    width: 250,
+                    height: 250
+                }
+            },
+
+            onScanSuccess,
+
+            function(error) {
+                // Waiting for QR code detection.
+            }
+
+        );
+
+        cameraStarted = true;
+
+        document.getElementById("startBtn").disabled = true;
+
+        document.getElementById("stopBtn").disabled = false;
+
+        showMessage("Camera started. Scan your sample QR code.");
+
+    }
+
+    catch(error) {
+
+        console.error("Camera Error:", error);
+
+        showMessage(
+            "Unable to start camera: " + error.message,
+            "error"
+        );
+
+    }
+
+}
+
+
+// Stop Camera
+async function stopScanner() {
+
+    if (scanner && cameraStarted) {
+
+        try {
+
+            await scanner.stop();
+
+            cameraStarted = false;
+
+            processing = false;
+
+            document.getElementById("startBtn").disabled = false;
+
+            document.getElementById("stopBtn").disabled = true;
+
+            showMessage("Camera stopped.");
+
+        }
+
+        catch(error) {
+
+            console.error(error);
+
+            showMessage("Unable to stop camera.", "error");
+
+        }
+
+    }
+
+}
+
+
+// QR Scan Success
+async function onScanSuccess(decodedText) {
+
+    if (processing) return;
+
+    processing = true;
+
+    showMessage(
+        "QR code detected. Retrieving sample details..."
+    );
+
+    try {
+
+        const response = await fetch("/qr-lookup", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                sample_code: decodedText.trim()
+
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+
+            throw new Error(
+                data.message || "Sample not found."
+            );
+
+        }
+
+        const sample = data.sample;
+
+        // Display sample information
+        showValue("patient_code", sample.patient_code);
+
+        showValue("patient_name", sample.full_name);
+
+        showValue("sample_code", sample.sample_code);
+
+        showValue("sample_type", sample.sample_type);
+
+        showValue("department", sample.current_department);
+
+        showValue("status", sample.status);
+
+        document.getElementById("result").style.display = "block";
+
+        showMessage(
+            "Sample details retrieved successfully!",
+            "success"
+        );
+
+        // Stop camera after successful scan
+        await stopScanner();
+
+    }
+
+    catch(error) {
+
+        console.error("Sample Lookup Error:", error);
+
+        showMessage(error.message, "error");
+
+        processing = false;
+
+    }
+
+}
+
+
+// Release camera when leaving the page
+window.addEventListener("beforeunload", function() {
+
+    if (scanner && cameraStarted) {
+
+        scanner.stop().catch(function(error) {
+            console.log(error);
+        });
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>

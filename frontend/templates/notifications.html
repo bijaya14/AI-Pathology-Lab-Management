@@ -1,0 +1,222 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Laboratory Notifications</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .notification-page {
+            max-width: 1100px;
+            width: 95%;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #d5dce5;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            box-sizing: border-box;
+        }
+
+        .notification-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 25px;
+        }
+
+        .notification-table {
+            width: 100%;
+            min-width: 750px;
+            border-collapse: collapse;
+        }
+
+        .notification-table th,
+        .notification-table td {
+            border: 1px solid #cbd5e1;
+            padding: 13px;
+            text-align: left;
+        }
+
+        .notification-table th {
+            background: #2864e8;
+            color: white;
+        }
+
+        .notification-table tr:nth-child(even) {
+            background: #f1f7ff;
+        }
+
+        .unread {
+            color: #b45309;
+            font-weight: bold;
+        }
+
+        .read {
+            color: green;
+            font-weight: bold;
+        }
+
+        .notification-table button {
+            padding: 9px 13px;
+            background: #2864e8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .notification-table button:hover {
+            background: #174fc5;
+        }
+
+        .success-message {
+            color: green;
+            font-weight: bold;
+        }
+
+        .error-message {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="notification-page">
+
+    <h1 style="text-align:center; color:#214b9b;">
+        Pathology Laboratory
+    </h1>
+
+    <h2 style="text-align:center;">
+        Notification Management
+    </h2>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <p class="{{ category }}-message">
+                {{ message }}
+            </p>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    {% if notifications %}
+
+    <div class="notification-table-wrapper">
+
+        <table class="notification-table">
+
+            <thead>
+                <tr>
+                    <th>Notification ID</th>
+                    <th>Patient Code</th>
+                    <th>Patient Name</th>
+                    <th>Message</th>
+                    <th>Sent At</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for notification in notifications %}
+
+                <tr>
+
+                    <td>{{ notification.id }}</td>
+
+                    <td>
+                        {{ notification.patient_code or '-' }}
+                    </td>
+
+                    <td>
+                        {{ notification.full_name or '-' }}
+                    </td>
+
+                    <td>
+                        {{ notification.message }}
+                    </td>
+
+                    <td>
+                        {{ notification.sent_at }}
+                    </td>
+
+                    <td>
+
+                        {% if notification.is_read == 1 %}
+                            <span class="read">Read</span>
+                        {% else %}
+                            <span class="unread">Unread</span>
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if notification.is_read == 0 %}
+
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'notifications.mark_as_read',
+                                  notification_id=notification.id
+                              ) }}">
+
+                            <button type="submit">
+                                Mark as Read
+                            </button>
+
+                        </form>
+
+                        {% else %}
+
+                            Completed
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <p>No notifications available.</p>
+
+    {% endif %}
+
+    <hr>
+
+    <p>
+        <a href="/home-bookings">Back to Home Bookings</a>
+    </p>
+
+    <p>
+        <a href="/patients">Back to Patient Registration</a>
+    </p>
+
+</div>
+
+</body>
+</html>

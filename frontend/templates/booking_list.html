@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Collection Booking Management</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f0f4f9;
+            color: #26354a;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+        }
+
+        h1 { color: #2452a3; }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 11px 18px;
+            background: #2864e8;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .button:hover { background: #174bbd; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th {
+            background: #2864e8;
+            color: white;
+            padding: 14px 12px;
+            text-align: left;
+        }
+
+        td {
+            padding: 13px 12px;
+            border: 1px solid #d7e0ec;
+            vertical-align: middle;
+        }
+
+        tbody tr:nth-child(even) { background: #f0f6ff; }
+        tbody tr:hover { background: #e5efff; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .Pending { background: #fff0c2; color: #946200; }
+        .Assigned { background: #dceaff; color: #1554a5; }
+        .Collected { background: #e0f5e9; color: #14743c; }
+        .Completed { background: #d5f5e5; color: #087443; }
+        .Cancelled { background: #ffe0e0; color: #bd2525; }
+
+        select {
+            padding: 9px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            width: 135px;
+            margin-bottom: 7px;
+        }
+
+        .update-button, .sample-button {
+            display: inline-block;
+            padding: 9px 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            margin-top: 5px;
+        }
+
+        .update-button { background: #198754; }
+        .update-button:hover { background: #126b40; }
+
+        .sample-button { background: #2452a3; }
+        .sample-button:hover { background: #173d7c; }
+
+        .flash {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .flash.success { background: #e5f5e9; color: #176b35; }
+        .flash.error { background: #ffe5e5; color: #a32121; }
+        .flash.warning { background: #fff3cd; color: #805d00; }
+
+        .empty-message {
+            text-align: center;
+            padding: 30px;
+            color: #64748b;
+        }
+
+        @media(max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 15px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Home Collection Booking Management</h1>
+
+    <p class="subtitle">
+        View bookings, manage technician assignments and update collection status.
+    </p>
+
+    <div class="top-actions">
+        <a href="{{ url_for('home.home_booking') }}" class="button">
+            + New Home Booking
+        </a>
+
+        <a href="{{ url_for('home.dashboard') }}" class="button">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Patient Code</th>
+                    <th>Patient Name</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Area</th>
+                    <th>Appointment Time</th>
+                    <th>Technician</th>
+                    <th>Booking Status</th>
+                    <th>Update Status</th>
+                    <th>Sample Registration</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>{{ booking.id }}</td>
+                    <td>{{ booking.patient_code }}</td>
+                    <td>{{ booking.full_name }}</td>
+                    <td>{{ booking.phone or 'Not Available' }}</td>
+                    <td>{{ booking.address }}</td>
+                    <td>{{ booking.area }}</td>
+                    <td>{{ booking.appointment_time }}</td>
+
+                    <td>
+                        {% if booking.technician_name %}
+                            <strong>{{ booking.technician_name }}</strong>
+                            <br>
+                            <small>{{ booking.technician_phone or '' }}</small>
+                        {% else %}
+                            <span style="color:#bd2525;">Not Assigned</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <span class="status {{ booking.booking_status }}">
+                            {{ booking.booking_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <form method="POST"
+                              action="{{ url_for(
+                                  'home.update_booking_status',
+                                  booking_id=booking.id
+                              ) }}">
+
+                            <select name="booking_status" required>
+                                <option value="">Select Status</option>
+
+                                <option value="Pending"
+                                    {% if booking.booking_status == 'Pending' %}selected{% endif %}>
+                                    Pending
+                                </option>
+
+                                <option value="Assigned"
+                                    {% if booking.booking_status == 'Assigned' %}selected{% endif %}>
+                                    Assigned
+                                </option>
+
+                                <option value="Collected"
+                                    {% if booking.booking_status == 'Collected' %}selected{% endif %}>
+                                    Collected
+                                </option>
+
+                                <option value="Completed"
+                                    {% if booking.booking_status == 'Completed' %}selected{% endif %}>
+                                    Completed
+                                </option>
+
+                                <option value="Cancelled"
+                                    {% if booking.booking_status == 'Cancelled' %}selected{% endif %}>
+                                    Cancelled
+                                </option>
+                            </select>
+
+                            <br>
+
+                            <button type="submit" class="update-button">
+                                Update
+                            </button>
+                        </form>
+                    </td>
+
+                    <td>
+                        {% if booking.booking_status == 'Collected' %}
+                            <a class="sample-button"
+                               href="{{ url_for(
+                                   'samples.register_sample',
+                                   patient_id=booking.patient_id
+                               ) }}">
+                                Register Sample
+                            </a>
+                        {% else %}
+                            <span style="color:#64748b;">
+                                Available after collection
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="11" class="empty-message">
+                        No home collection bookings found.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

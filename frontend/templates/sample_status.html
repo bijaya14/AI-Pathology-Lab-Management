@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Update Sample Status</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #263445;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #2454a4;
+        }
+
+        .sample-info {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 25px 0;
+        }
+
+        .sample-info p {
+            margin: 12px 0;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 8px;
+            font-weight: bold;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button, .nav-link {
+            display: inline-block;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #2864df;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 18px;
+        }
+
+        button:hover, .nav-link:hover {
+            background: #194ba9;
+        }
+
+        .secondary {
+            background: #475569;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 12px;
+            border-radius: 7px;
+        }
+
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Pathology Laboratory</h1>
+
+    <h2>Update Sample Status</h2>
+
+    {% if message %}
+        <p class="success">{{ message }}</p>
+    {% endif %}
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    {% if sample %}
+
+        <div class="sample-info">
+
+            <p>
+                <strong>Sample Code:</strong>
+                {{ sample.sample_code }}
+            </p>
+
+            <p>
+                <strong>Sample Type:</strong>
+                {{ sample.sample_type }}
+            </p>
+
+            <p>
+                <strong>Current Department:</strong>
+                {{ sample.current_department }}
+            </p>
+
+            <p>
+                <strong>Current Status:</strong>
+                {{ sample.status }}
+            </p>
+
+        </div>
+
+        {% if statuses %}
+
+            <form method="POST">
+
+                <label for="status">Next Status</label>
+
+                <select name="status" id="status" required>
+
+                    <option value="">
+                        Choose Next Status
+                    </option>
+
+                    {% for status in statuses %}
+
+                        <option value="{{ status }}">
+                            {{ status }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit">
+                    Update Sample Status
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <p class="success">
+                This sample has completed its tracking workflow.
+            </p>
+
+        {% endif %}
+
+        <div class="navigation">
+
+            <a class="nav-link"
+               href="{{ url_for('samples.sample_tracking') }}">
+                Back to Sample Tracking
+            </a>
+
+            <a class="nav-link secondary"
+               href="{{ url_for('samples.sample_details',
+                                sample_code=sample.sample_code) }}">
+                View Sample Details
+            </a>
+
+            <a class="nav-link secondary"
+               href="{{ url_for('dashboard') }}">
+                Back to Dashboard
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

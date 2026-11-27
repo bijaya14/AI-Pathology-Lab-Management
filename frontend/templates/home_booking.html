@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Sample Collection Booking</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .booking-container {
+            max-width: 700px;
+            width: 95%;
+            margin: 35px auto;
+            padding: 30px;
+            background: white;
+            border: 1px solid #d5dce5;
+            border-radius: 14px;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.07);
+        }
+
+        .booking-container h1,
+        .booking-container h2 {
+            text-align: center;
+            color: #214b9b;
+        }
+
+        .booking-container label {
+            display: block;
+            margin-top: 17px;
+            font-weight: bold;
+        }
+
+        .booking-container input,
+        .booking-container select,
+        .booking-container textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .booking-container textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .booking-container button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            background: #2864e8;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .booking-container button:hover {
+            background: #174fc5;
+        }
+
+        .flash {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .flash.success { background: #e5f5e9; color: #176b35; }
+        .flash.error { background: #ffe5e5; color: #a32121; }
+        .flash.warning { background: #fff3cd; color: #805d00; }
+
+        .navigation {
+            margin-top: 22px;
+            text-align: center;
+            line-height: 2;
+        }
+
+        .navigation a {
+            color: #2452a3;
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="booking-container">
+
+    <h1>Pathology Laboratory</h1>
+    <h2>Home Sample Collection Booking</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if not patients %}
+        <p class="flash warning">
+            No patients are registered yet. Register a patient before creating a booking.
+        </p>
+    {% endif %}
+
+    <form method="POST"
+          action="{{ url_for('home.home_booking') }}">
+
+        <label for="patient_id">Select Patient</label>
+
+        <select name="patient_id" id="patient_id" required>
+            <option value="">Choose Patient</option>
+
+            {% for patient in patients %}
+                <option value="{{ patient.id }}">
+                    {{ patient.patient_code }} - {{ patient.full_name }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label for="address">Full Address</label>
+
+        <textarea name="address"
+                  id="address"
+                  placeholder="Enter complete collection address"
+                  required></textarea>
+
+        <label for="area">Service Area</label>
+
+        <select name="area" id="area" required>
+            <option value="">Choose Area</option>
+            <option value="Patia">Patia</option>
+            <option value="Bhubaneswar">Bhubaneswar</option>
+            <option value="Cuttack">Cuttack</option>
+        </select>
+
+        <label for="appointment_time">Appointment Date and Time</label>
+
+        <input type="datetime-local"
+               name="appointment_time"
+               id="appointment_time"
+               required>
+
+        <button type="submit" {% if not patients %}disabled{% endif %}>
+            Book Home Collection
+        </button>
+
+    </form>
+
+    <div class="navigation">
+        <p>
+            <a href="{{ url_for('home.home_bookings') }}">
+                View All Home Bookings
+            </a>
+        </p>
+
+        <p>
+            <a href="{{ url_for('home.dashboard') }}">
+                Back to Dashboard
+            </a>
+        </p>
+    </div>
+
+</div>
+
+<script>
+    // Prevent selecting a past appointment in the browser.
+    const appointmentInput = document.getElementById("appointment_time");
+
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+    appointmentInput.min = now.toISOString().slice(0, 16);
+</script>
+
+</body>
+</html>
